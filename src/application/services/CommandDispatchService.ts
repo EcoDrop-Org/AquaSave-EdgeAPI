@@ -1,6 +1,9 @@
 import { MqttTopics } from '../../domain/MqttTopics';
 import type { DeviceRegistry } from '../../domain/models/DeviceRegistry';
-import type { AquaSaveHttpClient } from '../../infrastructure/http/AquaSaveHttpClient';
+import type {
+  AquaSaveHttpClient,
+  EdgeCommandType,
+} from '../../infrastructure/http/AquaSaveHttpClient';
 import type { MqttBrokerClient } from '../../infrastructure/mqtt/MqttBrokerClient';
 
 /**
@@ -24,7 +27,11 @@ export class CommandDispatchService {
   private readonly publishedAt = new Map<string, number>();
 
   private static readonly REPUBLISH_AFTER_MS = 10_000;
-  private static readonly DEVICE_ACTIVE_WINDOW_MS = 2 * 60_000;
+  // Ventana amplia a proposito: el firmware publica telemetria cada 5 s, pero
+  // tras un corte de WiFi puede tardar en reaparecer. Con una ventana corta
+  // el dispositivo sale de la lista y un comando en cola (resume-device) no
+  // se publicaria nunca. El coste de equivocarse es un GET de mas.
+  private static readonly DEVICE_ACTIVE_WINDOW_MS = 30 * 60_000;
 
   constructor(
     private readonly http: AquaSaveHttpClient,
@@ -90,7 +97,7 @@ export class CommandDispatchService {
   private publishIfDue(
     deviceId: string,
     commandId: string,
-    type: string,
+    type: EdgeCommandType,
   ): void {
     const lastPublished = this.publishedAt.get(commandId) ?? 0;
     if (Date.now() - lastPublished < CommandDispatchService.REPUBLISH_AFTER_MS) {

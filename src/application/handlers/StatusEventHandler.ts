@@ -38,7 +38,12 @@ export class StatusEventHandler {
       return;
     }
 
-    if (data.status === 'online') {
+    // Un 'offline' puede venir del Last Will o de un mensaje RETENIDO de una
+    // sesion antigua: el broker lo entrega al suscribirse aunque el equipo ya
+    // no exista. Marcarlo como visto haria que el edge consultara comandos de
+    // dispositivos fantasma para siempre, asi que solo cuenta como actividad
+    // un estado que implica presencia real.
+    if (data.status !== 'offline') {
       this.registry.markSeen(deviceId);
     }
 
