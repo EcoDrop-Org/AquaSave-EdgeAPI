@@ -1,13 +1,13 @@
 # Configuracion de despliegue en Fly.io del AquaSave Edge Service.
 #
-# El edge NO expone HTTP: solo se conecta a HiveMQ Cloud (MQTT/TLS) y hace
-# polling al backend. Por eso este fly.toml no define [http_service] ni
-# expone puertos. Corre como un proceso de fondo always-on.
+# El edge no es un servidor web: solo conecta a HiveMQ Cloud (MQTT/TLS) y hace
+# polling al backend. Expone un unico health check HTTP para que Fly lo
+# considere sano. Corre como un proceso de fondo always-on.
 #
 # Pasos de despliegue (ver README, seccion "Deploy en Fly.io"):
 #   1. flyctl auth login
 #   2. flyctl launch --no-deploy --copy-config --name aquasave-edge-service
-#   3. flyctl secrets set MQTT_PASSWORD=Aquasave123   (NO poner la clave aqui)
+#   3. flyctl secrets set MQTT_PASSWORD=...   (NO poner la clave aqui)
 #   4. flyctl deploy
 #
 # El nombre "app" debe ser unico en Fly; cambialo si ya esta tomado.
@@ -41,6 +41,12 @@ primary_region = "ams"  # region donde se creo la app en el launcher web
   auto_stop_machines = false
   auto_start_machines = false
   min_machines_running = 1
+
+# Si el proceso termina con error (por ejemplo, credenciales MQTT rechazadas
+# al arrancar), Fly lo vuelve a levantar. Sin esto el puente IoT queda caido
+# en silencio hasta un deploy manual.
+[restart]
+  policy = "always"
 
 [[vm]]
   size = "shared-cpu-1x"
