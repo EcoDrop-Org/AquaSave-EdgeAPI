@@ -9,7 +9,10 @@ import type {
  * Aplicacion: telemetria del ESP32 (MQTT) -> backend (REST).
  *
  * Payload esperado (publicado por AquaSave.ino cada 5 s):
- *   { soilMoisturePct, temperatureC?, humidityPct?, pumpOn, flowRateLMin }
+ *   { soilMoisturePct, soilSensorOk, adcRaw, temperatureC?, humidityPct?,
+ *     pumpOn, flowRateLMin }
+ *
+ * `adcRaw` es solo para diagnostico por MQTT y no se reenvia.
  */
 export class TelemetryEventHandler {
   constructor(
@@ -42,6 +45,7 @@ export class TelemetryEventHandler {
     try {
       await this.http.postTelemetry(deviceId, {
         soilMoisturePct: data.soilMoisturePct,
+        soilSensorOk: data.soilSensorOk,
         temperatureC: data.temperatureC,
         humidityPct: data.humidityPct,
         pumpOn: data.pumpOn,

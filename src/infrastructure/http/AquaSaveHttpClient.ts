@@ -2,6 +2,8 @@ import axios, { type AxiosInstance } from 'axios';
 
 export type TelemetryPayload = {
   soilMoisturePct: number;
+  /** false = sensor de suelo desconectado: el firmware no riega en automatico. */
+  soilSensorOk?: boolean;
   temperatureC?: number;
   humidityPct?: number;
   pumpOn?: boolean;
@@ -15,10 +17,22 @@ export type DeviceStatusPayload = {
   firmwareVersion?: string;
 };
 
+/**
+ * Tipos de comando que encola el backend. Debe coincidir con
+ * EdgeCommandType del backend y con los `type` que atiende AquaSave.ino:
+ * si aqui falta uno, el edge lo publica igual pero deja de verificarse en
+ * compilacion que los tres lados hablen lo mismo.
+ */
+export type EdgeCommandType =
+  | 'open-valve'
+  | 'close-valve'
+  | 'pause-device'
+  | 'resume-device';
+
 export type EdgeCommand = {
   id: string;
   deviceId: string;
-  type: 'open-valve' | 'close-valve';
+  type: EdgeCommandType;
   status: 'pending' | 'acknowledged' | 'failed';
   issuedAt: string;
   acknowledgedAt?: string;
