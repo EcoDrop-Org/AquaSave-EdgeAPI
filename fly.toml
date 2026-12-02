@@ -45,7 +45,7 @@ primary_region = "ams"  # region donde se creo la app en el launcher web
 # Si el proceso termina con error (por ejemplo, credenciales MQTT rechazadas
 # al arrancar), Fly lo vuelve a levantar. Sin esto el puente IoT queda caido
 # en silencio hasta un deploy manual.
-[restart]
+[[restart]]
   policy = "always"
 
 [[vm]]
